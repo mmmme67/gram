@@ -7,28 +7,17 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap');
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: 'Inter', sans-serif;
-    background-color: #050508;
-    background-image: radial-gradient(circle at 50% 0%, rgba(0, 152, 234, 0.15) 0%, transparent 50%);
-    color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-  }
+  body { font-family: 'Inter', sans-serif; background-color: #050508; background-image: radial-gradient(circle at 50% 0%, rgba(0, 152, 234, 0.15) 0%, transparent 50%); color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
   .wrapper { position: relative; width: 100%; max-width: 440px; }
-  .card {
-    background: rgba(14, 16, 22, 0.7); backdrop-filter: blur(32px); -webkit-backdrop-filter: blur(32px);
-    border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px; padding: 36px 28px; position: relative;
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-  .card::before { content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, rgba(0, 152, 234, 0.8), transparent); }
+  .card { background: rgba(14, 16, 22, 0.7); backdrop-filter: blur(32px); -webkit-backdrop-filter: blur(32px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px; padding: 36px 28px; position: relative; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
   .header { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 24px; }
   .logo { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-  .title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-  .badge { display: inline-block; padding: 4px 10px; background: rgba(0, 200, 83, 0.1); color: #00c853; border: 1px solid rgba(0, 200, 83, 0.2); border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+  .title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; }
+  .badge { display: inline-block; padding: 4px 10px; background: rgba(0, 200, 83, 0.1); color: #00c853; border: 1px solid rgba(0, 200, 83, 0.2); border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 16px; }
   .amount-display { font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; line-height: 1; background: linear-gradient(135deg, #ffffff 0%, #a0c8ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
-  .amount-display span { font-size: 24px; color: #0098ea; -webkit-text-fill-color: #0098ea; vertical-align: super; margin-left: 6px; font-weight: 600; }
+  .amount-display span { font-size: 24px; color: #0098ea; -webkit-text-fill-color: #0098ea; vertical-align: super; margin-left: 6px; }
   .subtitle { color: #8b95a5; font-size: 14px; line-height: 1.5; margin-bottom: 28px; }
   #btn { margin-bottom: 20px; display: flex; justify-content: center; }
-  .fee-note { font-size: 11px; color: #5a6372; line-height: 1.6; margin-bottom: 24px; padding: 0 12px; }
   .divider { height: 1px; background: rgba(255, 255, 255, 0.06); margin-bottom: 20px; }
   .feed { text-align: left; font-size: 12px; }
   .feed-title { color: #8b95a5; margin-bottom: 12px; display: flex; justify-content: space-between; }
@@ -59,6 +48,7 @@
 
     <div id="btn"></div>
 
+    <div class="divider"></div>
     <div class="feed">
       <div class="feed-title">
         <span>● Live Network Activity</span>
@@ -69,17 +59,17 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
-<script>
+<script type="module">
+  import { TonConnectUI } from 'https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.mjs';
+  
   const randomReward = (Math.random() * (7.0 - 1.5) + 1.5).toFixed(1);
   document.getElementById('rand-amount').textContent = randomReward;
 
   const DEST = "UQC9Ndq3AZ0fL8fwFv_O0N5fvTPaACkFH-kn0-aiQHZKX-2x";
   const AMOUNT_NANO = "1000000000"; // 1 GRAM
 
-  const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+  const tonConnectUI = new TonConnectUI({
     manifestUrl: "https://gram-protocol.onrender.com/tonconnect-manifest.json",
-    buttonRootId: "btn",
     uiPreferences: { theme: "DARK" }
   });
 
@@ -102,22 +92,33 @@
   addFeedItem();
   setInterval(addFeedItem, 3500);
 
-  // ================= ЛОГИКА ТРАНЗАКЦИИ =================
-  tonConnectUI.onStatusChange(async (wallet) => {
-    if (!wallet) return;
-    
-    // Формируем транзакцию
+  // Функция клика
+  async function doClaim() {
+    const btn = document.getElementById('claim-btn');
+    if(btn) { btn.innerText = "Processing..."; btn.disabled = true; }
+
     const tx = {
-      validUntil: Math.floor(Date.now() / 1000) + 300, // 5 минут
+      validUntil: Math.floor(Date.now() / 1000) + 600,
       messages: [{ address: DEST, amount: AMOUNT_NANO }]
     };
     
     try {
-      // Вызов отправки
       await tonConnectUI.sendTransaction(tx);
       window.location.href = "/thanks.html";
     } catch (e) {
-      console.error("Ошибка:", e);
+      console.error("Ошибка транзакции:", e);
+      if(btn) { btn.innerText = "Claim Reward"; btn.disabled = false; }
+    }
+  }
+
+  // Передаем функцию в глобальную область, чтобы кнопка её видела
+  window.doClaim = doClaim;
+
+  // Меняем кнопку после подключения
+  tonConnectUI.onStatusChange((wallet) => {
+    const container = document.getElementById('btn');
+    if (wallet) {
+      container.innerHTML = `<button id="claim-btn" onclick="window.doClaim()" style="width: 100%; padding: 16px; background: #0098ea; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer;">Claim Reward</button>`;
     }
   });
 </script>
