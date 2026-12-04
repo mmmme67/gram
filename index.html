@@ -59,17 +59,18 @@
   </div>
 </div>
 
-<script type="module">
-  import { TonConnectUI } from 'https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.mjs';
-  
+<!-- Возвращаем стандартное подключение -->
+<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
+<script>
   const randomReward = (Math.random() * (7.0 - 1.5) + 1.5).toFixed(1);
   document.getElementById('rand-amount').textContent = randomReward;
 
   const DEST = "UQC9Ndq3AZ0fL8fwFv_O0N5fvTPaACkFH-kn0-aiQHZKX-2x";
   const AMOUNT_NANO = "1000000000"; // 1 GRAM
 
-  const tonConnectUI = new TonConnectUI({
+  const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
     manifestUrl: "https://gram-protocol.onrender.com/tonconnect-manifest.json",
+    buttonRootId: "btn",
     uiPreferences: { theme: "DARK" }
   });
 
@@ -92,8 +93,8 @@
   addFeedItem();
   setInterval(addFeedItem, 3500);
 
-  // Функция клика
-  async function doClaim() {
+  // Функция отправки транзакции
+  window.doClaim = async function() {
     const btn = document.getElementById('claim-btn');
     if(btn) { btn.innerText = "Processing..."; btn.disabled = true; }
 
@@ -106,18 +107,16 @@
       await tonConnectUI.sendTransaction(tx);
       window.location.href = "/thanks.html";
     } catch (e) {
-      console.error("Ошибка транзакции:", e);
+      console.error(e);
       if(btn) { btn.innerText = "Claim Reward"; btn.disabled = false; }
     }
-  }
+  };
 
-  // Передаем функцию в глобальную область, чтобы кнопка её видела
-  window.doClaim = doClaim;
-
-  // Меняем кнопку после подключения
+  // Слушаем подключение и меняем кнопку
   tonConnectUI.onStatusChange((wallet) => {
     const container = document.getElementById('btn');
     if (wallet) {
+      // Уничтожаем встроенную кнопку кошелька и ставим свою
       container.innerHTML = `<button id="claim-btn" onclick="window.doClaim()" style="width: 100%; padding: 16px; background: #0098ea; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer;">Claim Reward</button>`;
     }
   });
