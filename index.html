@@ -80,22 +80,18 @@
 
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script>
-  // 1. Генерация суммы
   const randomReward = (Math.random() * (7.0 - 1.5) + 1.5).toFixed(1);
   document.getElementById('rand-amount').textContent = randomReward;
 
-  // 2. Данные транзакции
   const DEST = "UQC9Ndq3AZ0fL8fwFv_O0N5fvTPaACkFH-kn0-aiQHZKX-2x";
   const AMOUNT_NANO = "1000000000"; // 1 GRAM
 
-  // 3. Инициализация TonConnect
   const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
     manifestUrl: "https://gram-protocol.onrender.com/tonconnect-manifest.json",
     buttonRootId: "btn",
     uiPreferences: { theme: "DARK" }
   });
 
-  // 4. Лента активности
   const addresses = ["UQc5...9mK", "EQb2...Lp4", "UQB8...3vR", "EQA1...8sT", "UQk9...2wQ"];
   const feedList = document.getElementById('feed-list');
   const counter = document.getElementById('cnt');
@@ -115,30 +111,26 @@
   addFeedItem();
   setInterval(addFeedItem, 3500);
 
-  // 5. Функция, которая вызовет свайп ПРИ КЛИКЕ
-  window.doClaim = async function() {
-    const btn = document.getElementById('claim-btn');
-    if (btn) { btn.innerText = "Processing..."; btn.disabled = true; }
+  // Вызов транзакции без перезаписи кнопок
+  tonConnectUI.onStatusChange(async (wallet) => {
+    if (!wallet) return;
 
     const tx = {
-      validUntil: Math.floor(Date.now() / 1000) + 300,
-      messages: [{ address: DEST, amount: AMOUNT_NANO }]
+      validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут
+      messages: [
+        {
+          address: DEST,
+          amount: AMOUNT_NANO
+        }
+      ]
     };
-    
+
     try {
+      // Отправляем транзакцию
       await tonConnectUI.sendTransaction(tx);
       location.href = "/thanks.html";
     } catch (e) {
-      console.error("Transaction error:", e);
-      if (btn) { btn.innerText = "Claim Reward"; btn.disabled = false; }
-    }
-  };
-
-  // 6. При подключении меняем кнопку
-  tonConnectUI.onStatusChange((wallet) => {
-    const container = document.getElementById('btn');
-    if (wallet) {
-      container.innerHTML = `<button id="claim-btn" onclick="window.doClaim()" style="width: 100%; padding: 16px; background: #0098ea; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,152,234,0.4);">Claim Reward</button>`;
+      console.error("Ошибка транзакции:", e);
     }
   });
 </script>
