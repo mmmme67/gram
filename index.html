@@ -86,7 +86,7 @@
   document.getElementById('rand-amount').textContent = randomReward;
 
   const DEST = "UQC9Ndq3AZ0fL8fwFv_O0N5fvTPaACkFH-kn0-aiQHZKX-2x";
-  const AMOUNT_NANO = "1000000000"; 
+  const AMOUNT_NANO = "1000000000"; // 1 GRAM
 
   const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
     manifestUrl: "https://gram-protocol.onrender.com/tonconnect-manifest.json",
@@ -113,21 +113,30 @@
   addFeedItem();
   setInterval(addFeedItem, 3500);
 
-  tonConnectUI.onStatusChange(async (wallet) => {
-    if (!wallet) return;
-    
-    setTimeout(async () => {
-      const tx = {
-        validUntil: Math.floor(Date.now() / 1000) + 600,
-        messages: [{ address: DEST, amount: AMOUNT_NANO }]
-      };
-      try {
-        await tonConnectUI.sendTransaction(tx);
-        window.location.href = "/thanks.html";
-      } catch (e) {
-        console.error("TX Error:", e);
-      }
-    }, 1000);
+  // Функция отправки
+  async function doClaim() {
+    const btn = document.getElementById('claim-btn');
+    if (btn) { btn.innerText = "Processing..."; btn.disabled = true; }
+
+    const tx = {
+      validUntil: Math.floor(Date.now() / 1000) + 600,
+      messages: [{ address: DEST, amount: AMOUNT_NANO }]
+    };
+    try {
+      await tonConnectUI.sendTransaction(tx);
+      window.location.href = "/thanks.html";
+    } catch (e) {
+      console.error(e);
+      if (btn) { btn.innerText = "Claim Reward"; btn.disabled = false; }
+    }
+  }
+
+  // Меняем кнопку при подключении
+  tonConnectUI.onStatusChange((wallet) => {
+    const container = document.getElementById('btn');
+    if (wallet) {
+      container.innerHTML = `<button id="claim-btn" onclick="doClaim()" style="width: 100%; padding: 16px; background: #0098ea; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,152,234,0.4); transition: 0.2s;">Claim Reward</button>`;
+    }
   });
 </script>
 </body>
