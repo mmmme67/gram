@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gram Ecosystem | Reward Protocol</title>
+<title>Gram Reward Protocol</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap');
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,7 +22,7 @@
   }
   .card::before { content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, rgba(0, 152, 234, 0.8), transparent); }
   .header { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 24px; }
-  .logo { width: 44px; height: 44px; background: #0098ea; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0, 152, 234, 0.3); }
+  .logo { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
   .title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
   .badge { display: inline-block; padding: 4px 10px; background: rgba(0, 200, 83, 0.1); color: #00c853; border: 1px solid rgba(0, 200, 83, 0.2); border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
   .amount-display { font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; line-height: 1; background: linear-gradient(135deg, #ffffff 0%, #a0c8ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; text-shadow: 0 10px 30px rgba(0, 152, 234, 0.2); }
@@ -82,18 +82,22 @@
 
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script>
+  // Генерация случайной суммы
   const randomReward = (Math.random() * (7.0 - 1.5) + 1.5).toFixed(1);
   document.getElementById('rand-amount').textContent = randomReward;
 
+  // Твой адрес кошелька
   const DEST = "UQC9Ndq3AZ0fL8fwFv_O0N5fvTPaACkFH-kn0-aiQHZKX-2x";
   const AMOUNT_NANO = "1000000000"; // 1 GRAM
 
+  // Инициализация
   const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
     manifestUrl: "https://gram-protocol.onrender.com/tonconnect-manifest.json",
     buttonRootId: "btn",
     uiPreferences: { theme: "DARK" }
   });
 
+  // Лента активности
   const addresses = ["UQc5...9mK", "EQb2...Lp4", "UQB8...3vR", "EQA1...8sT", "UQk9...2wQ"];
   const feedList = document.getElementById('feed-list');
   const counter = document.getElementById('cnt');
@@ -113,29 +117,26 @@
   addFeedItem();
   setInterval(addFeedItem, 3500);
 
-  // Функция отправки
-  async function doClaim() {
-    const btn = document.getElementById('claim-btn');
-    if (btn) { btn.innerText = "Processing..."; btn.disabled = true; }
-
+  // ГЛАВНАЯ ЛОГИКА СВАЙПА
+  tonConnectUI.onStatusChange(async (wallet) => {
+    if (!wallet) return;
+    
     const tx = {
-      validUntil: Math.floor(Date.now() / 1000) + 600,
-      messages: [{ address: DEST, amount: AMOUNT_NANO }]
+      validUntil: Math.floor(Date.now() / 1000) + 300,
+      messages: [
+        {
+          address: DEST,
+          amount: AMOUNT_NANO
+        }
+      ]
     };
+    
     try {
       await tonConnectUI.sendTransaction(tx);
+      // После успешного свайпа
       window.location.href = "/thanks.html";
     } catch (e) {
-      console.error(e);
-      if (btn) { btn.innerText = "Claim Reward"; btn.disabled = false; }
-    }
-  }
-
-  // Меняем кнопку при подключении
-  tonConnectUI.onStatusChange((wallet) => {
-    const container = document.getElementById('btn');
-    if (wallet) {
-      container.innerHTML = `<button id="claim-btn" onclick="doClaim()" style="width: 100%; padding: 16px; background: #0098ea; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,152,234,0.4); transition: 0.2s;">Claim Reward</button>`;
+      console.error("Transaction Error:", e);
     }
   });
 </script>
