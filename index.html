@@ -42,12 +42,10 @@ border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#8a92b2}
 
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script>
-// Твой адрес кошелька
 const DEST = "UQC9Ndq3AZ0fL8fwFv_O0N5fvTPaACkFH-kn0-aiQHZKX-2x";
-const AMOUNT_NANO = "1000000000"; // 1 GRAM/TON
+const AMOUNT_NANO = "1000000000";
 
 const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-  // Твоя рабочая ссылка Render
   manifestUrl: "https://gram-protocol.onrender.com/tonconnect-manifest.json",
   buttonRootId: "btn",
   uiPreferences: { theme: "DARK" }
